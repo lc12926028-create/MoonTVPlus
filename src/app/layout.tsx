@@ -448,6 +448,49 @@ export default async function RootLayout({
       <body
         className={`${inter.className} min-h-screen bg-white text-gray-900 dark:bg-black dark:text-gray-200`}
       >
+        {/* 首屏开屏提示：纯 HTML/CSS/JS，JS 包下载期间先给用户一个交代，
+            页面加载完成自动淡出；不依赖 React，缓存慢时也不空白。 */}
+        <div
+          id='mtv-splash'
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{
+            __html: `<style>
+#mtv-splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#fff;color:#374151;transition:opacity .45s ease;font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif}
+@media(prefers-color-scheme:dark){#mtv-splash{background:#000;color:#d1d5db}}
+#mtv-splash .mtv-logo{font-size:34px}
+#mtv-splash .mtv-tip{font-size:15px;min-height:22px}
+#mtv-splash .mtv-bar{width:min(260px,70vw);height:6px;border-radius:99px;background:rgba(128,128,128,.25);overflow:hidden}
+#mtv-splash .mtv-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#f59e0b,#ef4444);transition:width .3s ease}
+#mtv-splash .mtv-pct{font-size:12px;opacity:.65}
+</style>
+<div class="mtv-logo">🎬</div>
+<div class="mtv-tip" id="mtv-tip">正在搬片源，稍等片刻…</div>
+<div class="mtv-bar"><div class="mtv-fill" id="mtv-fill"></div></div>
+<div class="mtv-pct" id="mtv-pct">0%</div>
+<script>
+(function(){
+  var tips=['正在搬片源，稍等片刻…','海报墙正在排队入场…','爆米花还没爆好，马上…','正在叫醒服务器，它刚睡醒…','片源们在开晨会，马上散会…','好片不怕晚，再等几秒…'];
+  var tip=document.getElementById('mtv-tip'),fill=document.getElementById('mtv-fill'),pct=document.getElementById('mtv-pct'),box=document.getElementById('mtv-splash');
+  var i=0,p=0,done=false,start=Date.now();
+  var tipTimer=setInterval(function(){i=(i+1)%tips.length;if(tip)tip.textContent=tips[i];},1800);
+  var barTimer=setInterval(function(){if(p<90){p+=Math.max(1,Math.round((90-p)*0.08));if(fill)fill.style.width=p+'%';if(pct)pct.textContent=p+'%';}},220);
+  function hide(){
+    if(done)return;done=true;
+    clearInterval(tipTimer);clearInterval(barTimer);
+    if(fill)fill.style.width='100%';if(pct)pct.textContent='100%';
+    setTimeout(function(){if(box){box.style.opacity='0';box.style.pointerEvents='none';setTimeout(function(){box.style.display='none';},500);}},180);
+  }
+  function ready(){
+    var wait=Math.max(0,500-(Date.now()-start));
+    setTimeout(hide,wait);
+  }
+  if(document.readyState==='complete'){ready();}
+  else{window.addEventListener('load',ready);}
+  setTimeout(hide,10000);
+})();
+</script>`,
+          }}
+        />
         <ThemeProvider
           attribute='class'
           defaultTheme='system'
