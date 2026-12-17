@@ -390,6 +390,15 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        {/* 开屏提示样式放 head 最前，首字节到达即可绘制，不等外部 CSS/JS */}
+        <style dangerouslySetInnerHTML={{ __html: `#mtv-splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#fff;color:#374151;transition:opacity .45s ease;font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif}
+@media(prefers-color-scheme:dark){#mtv-splash{background:#000;color:#d1d5db}}
+#mtv-splash .mtv-logo{font-size:34px}
+#mtv-splash .mtv-tip{font-size:15px;min-height:22px}
+#mtv-splash .mtv-bar{width:min(260px,70vw);height:6px;border-radius:99px;background:rgba(128,128,128,.25);overflow:hidden}
+#mtv-splash .mtv-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#f59e0b,#ef4444);transition:width .3s ease}
+#mtv-splash .mtv-pct{font-size:12px;opacity:.65}
+` }} />
         {/* 配套 moontvplus-extension 识别指纹；仅本项目部署站应带此标记 */}
         <meta name='moontvplus-site' content='1' />
         <meta
@@ -397,8 +406,6 @@ export default async function RootLayout({
           content='width=device-width, initial-scale=1.0, viewport-fit=cover'
         />
         <link rel='apple-touch-icon' href='/icons/icon-192x192.png' />
-        {/* 主题CSS */}
-        <link rel='stylesheet' href='/api/theme/css' />
         {/* 将配置序列化后直接写入脚本，浏览器端可通过 window.RUNTIME_CONFIG 获取 */}
         {/* eslint-disable-next-line @next/next/no-sync-scripts */}
         <script
@@ -452,18 +459,19 @@ export default async function RootLayout({
             页面加载完成自动淡出；不依赖 React，缓存慢时也不空白。 */}
         <div
           id='mtv-splash'
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 9999,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 18,
+          }}
           suppressHydrationWarning
           dangerouslySetInnerHTML={{
-            __html: `<style>
-#mtv-splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#fff;color:#374151;transition:opacity .45s ease;font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif}
-@media(prefers-color-scheme:dark){#mtv-splash{background:#000;color:#d1d5db}}
-#mtv-splash .mtv-logo{font-size:34px}
-#mtv-splash .mtv-tip{font-size:15px;min-height:22px}
-#mtv-splash .mtv-bar{width:min(260px,70vw);height:6px;border-radius:99px;background:rgba(128,128,128,.25);overflow:hidden}
-#mtv-splash .mtv-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#f59e0b,#ef4444);transition:width .3s ease}
-#mtv-splash .mtv-pct{font-size:12px;opacity:.65}
-</style>
-<div class="mtv-logo">🎬</div>
+            __html: `<div class="mtv-logo">🎬</div>
 <div class="mtv-tip" id="mtv-tip">正在搬片源，稍等片刻…</div>
 <div class="mtv-bar"><div class="mtv-fill" id="mtv-fill"></div></div>
 <div class="mtv-pct" id="mtv-pct">0%</div>
@@ -486,7 +494,7 @@ export default async function RootLayout({
   }
   if(document.readyState==='complete'){ready();}
   else{window.addEventListener('load',ready);}
-  setTimeout(hide,10000);
+  setTimeout(hide,6000);
 })();
 </script>`,
           }}
@@ -518,6 +526,8 @@ export default async function RootLayout({
             </WatchRoomProvider>
           </SiteProvider>
         </ThemeProvider>
+        {/* 主题CSS挪到 body 末尾：接口响应慢且常为空，放 head 会挡首屏绘制；开屏层盖住期间加载，用户看不见未套主题的瞬间 */}
+        <link rel='stylesheet' href='/api/theme/css' />
       </body>
     </html>
   );
