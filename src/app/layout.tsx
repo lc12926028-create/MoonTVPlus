@@ -396,8 +396,10 @@ export default async function RootLayout({
 #mtv-splash .mtv-logo{font-size:34px}
 #mtv-splash .mtv-tip{font-size:15px;min-height:22px}
 #mtv-splash .mtv-bar{width:min(260px,70vw);height:6px;border-radius:99px;background:rgba(128,128,128,.25);overflow:hidden}
-#mtv-splash .mtv-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#f59e0b,#ef4444);transition:width .3s ease}
-#mtv-splash .mtv-pct{font-size:12px;opacity:.65}
+#mtv-splash .mtv-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#f59e0b,#ef4444);transition:width .3s ease;animation:mtv-fillgrow 4s ease-out forwards}
+@keyframes mtv-fillgrow{from{width:0}to{width:90%}}
+#mtv-splash{animation:mtv-autohide .5s ease 5s forwards}
+@keyframes mtv-autohide{to{opacity:0;visibility:hidden;pointer-events:none}}
 ` }} />
         {/* 配套 moontvplus-extension 识别指纹；仅本项目部署站应带此标记 */}
         <meta name='moontvplus-site' content='1' />
@@ -474,18 +476,16 @@ export default async function RootLayout({
             __html: `<div class="mtv-logo">🎬</div>
 <div class="mtv-tip" id="mtv-tip">正在搬片源，稍等片刻…</div>
 <div class="mtv-bar"><div class="mtv-fill" id="mtv-fill"></div></div>
-<div class="mtv-pct" id="mtv-pct">0%</div>
 <script>
 (function(){
   var tips=['正在搬片源，稍等片刻…','海报墙正在排队入场…','爆米花还没爆好，马上…','正在叫醒服务器，它刚睡醒…','片源们在开晨会，马上散会…','好片不怕晚，再等几秒…'];
-  var tip=document.getElementById('mtv-tip'),fill=document.getElementById('mtv-fill'),pct=document.getElementById('mtv-pct'),box=document.getElementById('mtv-splash');
-  var i=0,p=0,done=false,start=Date.now();
+  var tip=document.getElementById('mtv-tip'),fill=document.getElementById('mtv-fill'),box=document.getElementById('mtv-splash');
+  var i=0,done=false,start=Date.now();
   var tipTimer=setInterval(function(){i=(i+1)%tips.length;if(tip)tip.textContent=tips[i];},1800);
-  var barTimer=setInterval(function(){if(p<90){p+=Math.max(1,Math.round((90-p)*0.08));if(fill)fill.style.width=p+'%';if(pct)pct.textContent=p+'%';}},220);
   function hide(){
     if(done)return;done=true;
-    clearInterval(tipTimer);clearInterval(barTimer);
-    if(fill)fill.style.width='100%';if(pct)pct.textContent='100%';
+    clearInterval(tipTimer);
+    if(fill){fill.style.animation='none';fill.style.width='100%';}
     setTimeout(function(){if(box){box.style.opacity='0';box.style.pointerEvents='none';setTimeout(function(){box.style.display='none';},500);}},180);
   }
   function ready(){
